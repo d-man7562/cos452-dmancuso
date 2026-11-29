@@ -1,1 +1,3 @@
-# cos452-dmancuso
+# cos452-dmancuso 
+## Computer Graphics
+
