@@ -13,5 +13,6 @@ lab 9  https://d-man7562.github.io/cos452-dmancuso/week09/lab09.html<br>
 lab 10 https://d-man7562.github.io/cos452-dmancuso/week10/lab10.html<br>
 lab 11 https://d-man7562.github.io/cos452-dmancuso/week11/lab11.html<br>
 lab 13 https://d-man7562.github.io/cos452-dmancuso/week13/lab13.html<br>
+lab 14 https://d-man7562.github.io/cos452-dmancuso/week14/lab14.html<br>
 <br>
 capstone https://d-man7562.github.io/cos452-dmancuso/capstone/capstone-project.html
