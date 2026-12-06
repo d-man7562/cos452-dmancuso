@@ -214,11 +214,21 @@ canvas.addEventListener("wheel", (e) => {
     let cameraAngleX = 0; // Left/Right orbit
     let cameraAngleY = 0; // Up/Down orbit
 
+    // Momentum: angular velocity in radians per second
+    let velX = 0, velY = 0;
+    let lastMoveTime = 0;
+    let lastFrameTime = null;
+    const FRICTION = 4.0; // higher = stops sooner
+
 // Orbit functionality
 canvas.addEventListener('mousedown', (e) => {
   isDragging = true;
   lastMouseX = e.clientX;
   lastMouseY = e.clientY;
+  // Grabbing the scene stops any coasting
+  velX = 0;
+  velY = 0;
+  lastMoveTime = e.timeStamp;
 });
 
 canvas.addEventListener('mousemove', (e) => {
@@ -232,13 +242,28 @@ canvas.addEventListener('mousemove', (e) => {
   
   // Clamp vertical rotation so the camera doesn't flip upside down
   cameraAngleY = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cameraAngleY));
-  
+
+  // Estimate drag speed (rad/sec) so the camera can keep coasting after release
+  const moveDt = Math.max((e.timeStamp - lastMoveTime) / 1000, 0.001);
+  velX = 0.8 * (deltaX * 0.01 / moveDt) + 0.2 * velX; // light smoothing
+  velY = 0.8 * (deltaY * 0.01 / moveDt) + 0.2 * velY;
+  lastMoveTime = e.timeStamp;
+
   lastMouseX = e.clientX;
   lastMouseY = e.clientY;
 });
 
-canvas.addEventListener('mouseup', () => isDragging = false);
-canvas.addEventListener('mouseleave', () => isDragging = false);
+function endDrag() {
+  if (!isDragging) return;
+  isDragging = false;
+  // If the mouse was held still before release, don't fling
+  if (performance.now() - lastMoveTime > 80) {
+    velX = 0;
+    velY = 0;
+  }
+}
+canvas.addEventListener('mouseup', endDrag);
+canvas.addEventListener('mouseleave', endDrag);
 
 
 function createSolidTexture(r, g, b) {
@@ -298,6 +323,22 @@ const solarSystem = [
 
 
     function frame(t) {
+      // dt = seconds since last frame (t is in ms); capped so a background tab doesn't cause a huge jump
+      const dt = lastFrameTime === null ? 0 : Math.min((t - lastFrameTime) / 1000, 0.1);
+      lastFrameTime = t;
+
+      // Coast with momentum after releasing the mouse, decaying exponentially (frame-rate independent)
+      if (!isDragging) {
+        cameraAngleX += velX * dt;
+        cameraAngleY += velY * dt;
+        const damp = Math.exp(-FRICTION * dt);
+        velX *= damp;
+        velY *= damp;
+        const clampedY = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cameraAngleY));
+        if (clampedY !== cameraAngleY) velY = 0; // hit the top/bottom limit
+        cameraAngleY = clampedY;
+      }
+
       const dpr = window.devicePixelRatio || 1;
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
