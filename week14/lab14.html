@@ -142,11 +142,10 @@
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
 
-    //d) Draw order still matters with additive blending.
-    //  gl.ONE makes the blended colors significantly brighter, ignoring alpha unless you set blendFunc to SRC_ALPHA or similar.
+    //TODO d) Additive blending causes draw order to not matter because the colors are added together regardless of draw order.
     let angle = 0, lastTime = 0;
     function render(t) {
-      gl.blendFunc(gl.ONE, gl.SRC_ALPHA);
+      gl.blendFunc(gl.ONE, gl.ONE);
     const dt = lastTime ? (t - lastTime) / 1000 : 0;
     lastTime = t;
     angle += dt * 0.8;
@@ -168,14 +167,14 @@
       for (const q of quads) {
         gl.uniform2f(uOffset, q.off[0], q.off[1]);
         gl.uniform3f(uColor, q.color[0], q.color[1], q.color[2]);
-        gl.uniform1f(uAlpha, 0.5); // TODO(student) (b): change the alpha
+        gl.uniform1f(uAlpha, 0.3); // TODO(student) (b): changing the alpha affects the transparency of the quads.
                 // gl.depthMask(true);
                 gl.depthMask(false);
 
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
 
-      //c) Skipping depthMask(false) loses the ability to render transparent objects. It makes using alpha pointless. 
+      //TODO c) Using depthMask(false) causes the quad to not have a value in the Z buffer causing the rotating cube drawn using DepthMask(true) to cover over the quad regardless of alpha. 
         gl.useProgram(cubeProgram);
         gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuffer);
         gl.enableVertexAttribArray(cubeAPosition);
@@ -194,7 +193,7 @@
 
     
         gl.drawArrays(gl.TRIANGLES, 0, 36);
-        // gl.depthMask(true);
+        gl.depthMask(true);
         gl.disableVertexAttribArray(cubeAColor);
         requestAnimationFrame(render);
     }
